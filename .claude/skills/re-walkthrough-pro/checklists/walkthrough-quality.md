@@ -11,12 +11,17 @@ Validates a finished property walkthrough before delivering it to an agent.
 ## Video Output
 - [ ] final/ contains a non-zero master file (walkthrough-16x9.mp4 or chosen ratio)
 - [ ] Master duration ≈ sum of scene durations (no clip silently dropped)
-- [ ] Scenes play in walkthrough order: exterior → entry → living → kitchen → beds → baths → outdoor
+- [ ] Scenes play in walkthrough order: exterior-aerial → exterior-ground-bridge → entry → living → kitchen → beds → baths → outdoor
 - [ ] If 9:16 was requested, final/walkthrough-9x16.mp4 exists and is correctly reframed (subject not cropped out)
 
 ## Visual Quality
 - [ ] No clip has obvious melting/warping of furniture, doorways, or windows
 - [ ] Each clip uses one slow camera move (no fast or compound moves)
+- [ ] **Every move is forward-only** except at most 1–2 clearly-intentional feature beats (orbit/pullback), each bracketed by forward moves
+- [ ] **Cuts are motion-matched** (short ~0.15–0.2s crossfade), not flat hard cuts throughout — hard cuts only where a clip was too short for the overlap
+- [ ] **No adjacent pair reverses direction or jumps pace** (a slow clip followed by a visibly faster one, or vice versa) — this is the single biggest "slideshow, not a walkthrough" tell
+- [ ] **Drone aerial descends into a ground-level bridge shot** before cutting inside — no straight cut from a high aerial frame to an eye-level interior frame
+- [ ] Camera moves were chosen from each photo's actual geometry (sightline/doorway/window), not copy-pasted from the room-type table regardless of what the photo shows
 - [ ] Exterior opens the tour; an outdoor/backyard shot closes it when available
 - [ ] No floorplans, maps, or watermark-heavy photos animated as rooms
 - [ ] **No source photo with on-screen text** (watermark, agent badge, price banner, "For Sale"/"Coming Soon" overlay, MLS stamp, logo) was animated — texted photos were deleted from source-images/, not used

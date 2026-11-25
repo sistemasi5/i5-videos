@@ -90,14 +90,14 @@ Write `listing-walkthroughs/{property-slug}/PROPERTY.md` from the template: addr
 **Text screen (HARD RULE — run first).** Vision-pass every photo in `source-images/` for baked-in on-screen text: brokerage/agent watermarks, agent name or headshot badges, price banners, "Coming Soon" / "For Sale" / "Just Listed" overlays, MLS stamps, logos, tour-company bugs. Any photo with such text is **unusable** — `Bash rm` it from `source-images/` immediately; never animate it and never let it reach a scene or the final video. If removing a texted photo leaves a needed room with no clean shot, tell the user and ask for a clean replacement rather than using the texted one. Log removed files in PROPERTY.md.
 
 <if condition="rooms = auto-curate">
-Do a vision pass over the surviving `source-images/`: Read the images, pick the single best photo per distinct room, drop floorplans, maps, aerial-only, and near-duplicate shots. Target the hero set: exterior, entry/foyer, living, kitchen, primary bed, primary bath, one secondary bed, and a backyard/outdoor shot when present (~6–10 total). Tag each kept photo with its room type.
+Do a vision pass over the surviving `source-images/`: Read the images, pick the single best photo per distinct room, drop floorplans, maps, and near-duplicate shots. Target the hero set: **two exterior shots when available** (one wide/aerial-suited shot for the drone opener, one straight-on ground-level front-facade shot for the bridge approach — see `higgsfield-camera-moves.md`), entry/foyer, living, kitchen, primary bed, primary bath, one secondary bed, and a backyard/outdoor shot when present (~7–11 total). If only one exterior photo exists, keep it and note in PROPERTY.md that the bridge shot is missing (the drone-to-interior cut will be rougher). Tag each kept photo with its room type (exterior photos tagged `exterior-aerial` or `exterior-ground`).
 </if>
 
 <if condition="rooms = all">
-Use every clean, non-floorplan photo, tagging each with its best-guess room type for camera-move selection.
+Use every clean, non-floorplan photo, tagging each with its best-guess room type for camera-move selection — still identify which exterior photo plays aerial vs. ground bridge.
 </if>
 
-Produce an ordered shot list: [photo file, room type, walkthrough position]. Walkthrough order = exterior → entry → living → kitchen → bedrooms → bathrooms → outdoor, regardless of Zillow's photo order.
+Produce an ordered shot list: [photo file, room type, walkthrough position]. Walkthrough order = exterior-aerial → exterior-ground-bridge → entry → living → kitchen → bedrooms → bathrooms → outdoor, regardless of Zillow's photo order.
 </step>
 
 <step name="animate_rooms">
@@ -107,22 +107,27 @@ The prompt craft comes from two sibling skills — they are **model-agnostic** (
 - **`seedance-real-estate`** — Camera Movement Library, Room-by-Room Showcase Strategy, Lighting & Time-of-Day Guide.
 - **`seedance-cinematic`** — film-look layer (color grade, atmosphere, depth), used when style = cinematic.
 
+Before authoring any prompts, pick **one pace phrase** for the whole build (default: "slow, even, human walking pace, no acceleration or deceleration, no camera shake") — it goes verbatim into every room's prompt (Continuity Contract in the framework).
+
 For each shot in the list, generate one clip via the Higgsfield MCP:
-1. Pick the room's camera move from the framework mapping (named moves from `seedance-real-estate`).
-2. **Author the motion prompt** by invoking `seedance-real-estate` (move wording + room cue + lighting); if style = cinematic, also invoke `seedance-cinematic` and layer its grade/atmosphere. Apply only the camera-move + lighting layers ON the photo — do NOT re-describe the room (image-to-video carries the scene). Compress the move to the ~5s clip length; one move per clip.
-3. (Optional) Call `models_explore` to confirm the best model for the shot; otherwise use the chosen engine.
-4. Call `generate_video` as image-to-video, passing the room photo + the authored motion prompt, at the master ratio (16:9 unless 9:16-only was selected).
-5. Capture the returned job id.
+1. **Read the photo's geometry first**: look at the room photo and identify the walk-toward target — a doorway, hallway mouth, window, or sightline. This decides the move; the room-type table is only the fallback when the photo gives no clear target.
+2. Pick the move: forward-only (STEADICAM WALKTHROUGH / GIMBAL GLIDE / PUSH-IN toward the target) by default. Reserve ORBIT/PULLBACK for at most 1–2 "feature beat" rooms in the whole tour, each bracketed by forward moves immediately before and after. The two exterior shots get the aerial-descending-to-low move and the ground-level door push-in, in that order (see framework).
+3. **Author the motion prompt** by invoking `seedance-real-estate` (move wording + room cue + lighting), inserting the chosen pace phrase verbatim; if style = cinematic, also invoke `seedance-cinematic` and layer its grade/atmosphere. Apply only the camera-move + lighting layers ON the photo — do NOT re-describe the room (image-to-video carries the scene). Compress the move to the ~5s clip length; one move per clip.
+4. (Optional) Call `models_explore` to confirm the best model for the shot; otherwise use the chosen engine.
+5. Call `generate_video` as image-to-video, passing the room photo + the authored motion prompt, at the master ratio (16:9 unless 9:16-only was selected).
+6. Capture the returned job id.
 
 After dispatching all rooms, poll `job_status` for each until rendered. Download each finished clip to `scenes/room-NN-{type}.mp4` (NN = walkthrough position, zero-padded).
 
 If a clip fails or warps badly (furniture melting, doorway distortion), regenerate that single room with a gentler move (shorter push-in) before continuing. Do not block the whole property on one bad room — note it and move on if a retry also fails.
+
+**Continuity check across the finished set, before stitching:** skim the clip list in order — does any clip end moving backward/away right before the next one starts moving forward? Does the pace visibly jump between adjacent clips (one fast, one slow) despite the shared pace phrase? Regenerate the offending clip with the pace phrase reinforced before moving to `stitch_and_reframe`.
 </step>
 
 <step name="stitch_and_reframe">
 Load @frameworks/stitch-pipeline.md.
 
-1. Concatenate `scenes/*.mp4` in walkthrough order via ffmpeg → `final/walkthrough-16x9.mp4` (or the chosen master ratio). Normalize fps/resolution per the framework before concat so clips join cleanly.
+1. Concatenate `scenes/*.mp4` in walkthrough order via ffmpeg → `final/walkthrough-16x9.mp4` (or the chosen master ratio). Normalize fps/resolution per the framework before concat, then join with the short motion-matched crossfade (default), falling back to a hard cut only where a clip is too short for it.
 2. <if condition="ratio includes 9:16 and master is 16:9">Produce `final/walkthrough-9x16.mp4` — prefer Higgsfield `reframe` for content-aware reframing; fall back to ffmpeg center-crop + scale per the framework.</if>
 3. Master is silent by design (v1). Do not add audio.
 

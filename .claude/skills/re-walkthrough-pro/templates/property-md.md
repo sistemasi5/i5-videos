@@ -38,8 +38,9 @@ Template for `listing-walkthroughs/{property-slug}/PROPERTY.md` — the per-prop
 ## Shot List (walkthrough order)
 | # | Room | Photo | Camera move |
 |---|------|-------|-------------|
-| 01 | [exterior] | [NN-original.jpg] | [push-in] |
-| 02 | [entry] | [NN-original.jpg] | [forward dolly] |
+| 01 | [exterior-aerial] | [NN-original.jpg] | [drone descending to low] |
+| 02 | [exterior-ground] | [NN-original.jpg] | [push-in toward door] |
+| 03 | [entry] | [NN-original.jpg] | [forward dolly] |
 | ... | ... | ... | ... |
 
 ## Build Choices
