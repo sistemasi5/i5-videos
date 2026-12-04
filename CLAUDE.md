@@ -18,6 +18,7 @@ ela saiba nomes de skills ou comandos.
 | Green Screen — React de vídeos e notícias | Apresentador na frente de um vídeo ou notícia, com legenda palavra por palavra e chamada (CTA) no final | `green-screen-react` |
 | Vídeo B-roll informativo | Um clipe de fundo (casas, obra...) de 15 a 20 s com texto em caixinhas pretas, brancas e vermelhas por cima, estilo legenda do Instagram. Sai sem som: a música é escolhida no Instagram | `broll-informativo` |
 | Caixinha de perguntas | A pessoa responde falando a uma pergunta de seguidor; a pergunta aparece numa caixinha estilo Instagram, com legenda da fala. Dois modelos: caixinha permanente no vídeo todo, ou só no início (some depois de ~6 s). Mantém o som. **Sempre pergunte qual dos dois antes de começar** | `caixinha-perguntas` |
+| Tour pela planta | A planta baixa de uma casa vira um tour em vídeo feito por IA: a planta aparece, uma linha laranja desenha a rota, a câmera mergulha e passeia pelos cômodos, com mini-planta no canto. **Gasta créditos do Higgsfield**: sempre mostre o custo e espere o "pode" antes de gerar foto ou vídeo | `tour-planta` |
 
 Ao receber um pedido ("faz um vídeo no modelo green screen", "quero reagir a esse vídeo"),
 use a skill correspondente em `.claude/skills/` e faça só as perguntas que faltarem.

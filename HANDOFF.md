@@ -10,6 +10,7 @@ Modelos disponíveis hoje:
 | Green Screen — React vídeos e notícias | `green-screen-react` | Apresentador recortado na frente de um vídeo, legenda palavra por palavra, CTA no final |
 | Vídeo B-roll informativo | `broll-informativo` | Um clipe de fundo (casas, obra...) de 15 a 20 s com blocos de texto em caixinhas pretas/brancas/vermelhas por cima. Sem apresentador, sem som (a música é escolhida no Instagram) |
 | Caixinha de perguntas | `caixinha-perguntas` | Resposta falada a uma pergunta de seguidor, com a pergunta numa caixinha estilo Instagram e legenda da fala. Dois modelos: caixinha permanente (`--caixa fixa`) ou só no início (`--caixa inicio`). Mantém o som |
+| Tour pela planta | `tour-planta` | A planta de uma casa vira tour em vídeo: casa 3D no Higgsfield 3D Jutsu, rota da câmera, foto de cada cômodo e cena no Seedance 2.5; no vídeo, a planta com a rota laranja, mergulho e mini-planta no canto. Sem som. **Gasta créditos do Higgsfield** (~2,5 por foto e ~21 por cena de 5 s em rascunho) e o Seedance leva ~25 min por cena |
 
 ---
 
@@ -143,6 +144,14 @@ python scripts/gerar_video.py --nome <nome> \
 python scripts/gerar_broll.py --nome <nome> --fundo <clipe-ou-link>   --blocos '[{"texto":"Título","cor":"vermelho"},{"texto":"Texto","cor":"branco"}]'
 ```
 
+**Tour pela planta** (`tour-planta`): a casa 3D, as fotos e as cenas são feitas pelo Claude no
+Higgsfield (siga a skill; peça aprovação antes de gastar créditos). Depois, a montagem local:
+
+```bash
+python scripts/gerar_tour_planta.py --nome <nome> --planta <imagem> --rota '[[x,y],...]' \
+  --cenas '[{"nome":"Cozinha","arquivo":"cena_s1.mp4","rotaDe":0,"rotaAte":4}, ...]'
+```
+
 Saída: `out/<nome>.mp4`. Antes de entregar, confira a linha `repetidos: 0 | fora de ordem: 0`;
 se "fora de ordem" for maior que 0, renderize de novo.
 
@@ -171,10 +180,12 @@ i5-videos/
 ├── src/
 │   ├── Root.tsx                ← registra as composições
 │   ├── GreenScreen/            ← modelo Green Screen (vídeo, legendas, CTA)
-│   └── BrollInformativo/       ← modelo Vídeo B-roll informativo (clipe + blocos de texto)
+│   ├── BrollInformativo/       ← modelo Vídeo B-roll informativo (clipe + blocos de texto)
+│   └── TourPlanta/             ← modelo Tour pela planta (planta + rota + cenas de IA)
 ├── scripts/
 │   ├── gerar_video.py          ← Green Screen, de ponta a ponta
 │   ├── gerar_broll.py          ← Vídeo B-roll informativo, de ponta a ponta
+│   ├── gerar_tour_planta.py    ← Tour pela planta: monta o vídeo com as cenas já geradas
 │   ├── recortar.py             ← recorta o apresentador por IA → WebP
 │   ├── transcrever.py          ← fala → palavras com tempo (legendas)
 │   └── verificar_fluidez.py    ← conta quadros repetidos/fora de ordem

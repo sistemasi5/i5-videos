@@ -56,6 +56,16 @@ import {
 } from "./TourModelos/TourModelos";
 import type { TourViralProps } from "./TourViral/types";
 
+import {
+  ALTURA as TP_ALTURA,
+  FPS as TP_FPS,
+  LARGURA as TP_LARGURA,
+  TourPlanta,
+  duracaoTourPlanta,
+  tourPlantaDefaults,
+} from "./TourPlanta/TourPlanta";
+import type { TourPlantaProps } from "./TourPlanta/types";
+
 import { DiarioReforma } from "./DiarioReforma/DiarioReforma";
 import { ALTURA as DR_ALTURA, FPS as DR_FPS, FRAMES_TOTAIS as DR_FRAMES, LARGURA as DR_LARGURA } from "./DiarioReforma/tempo";
 
@@ -165,6 +175,18 @@ export const RemotionRoot: React.FC = () => {
         height={T3_ALTURA}
         fps={T3_FPS}
         durationInFrames={T3_DUR}
+      />
+      <Composition
+        id="TourPlanta"
+        component={TourPlanta}
+        width={TP_LARGURA}
+        height={TP_ALTURA}
+        fps={TP_FPS}
+        durationInFrames={Math.round(duracaoTourPlanta(tourPlantaDefaults) * TP_FPS)}
+        defaultProps={tourPlantaDefaults}
+        calculateMetadata={({ props }: { props: TourPlantaProps }) => ({
+          durationInFrames: Math.round(duracaoTourPlanta(props) * TP_FPS),
+        })}
       />
       <Composition
         id="DiarioReforma"
